@@ -9,6 +9,5 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::resource('services', ServiceController::class)->except('show');
     });
-
-Route::resource('services', ServiceController::class)->except('show');

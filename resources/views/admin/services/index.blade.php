@@ -1,5 +1,13 @@
 <x-layout>
     <h1 class="text-center text-4xl font-bold">Gestione servizi</h1>
+    
+    @if (session('success'))
+        <p class="mt-4 text-green-700">{{ session('success') }}</p>
+    @endif
+
+    <a href="{{ route('admin.services.create') }}" class="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 text-white">
+        Nuovo servizio
+    </a>
 
     <table class="mt-10 w-full rounded-xl bg-white text-left shadow">
         <thead>

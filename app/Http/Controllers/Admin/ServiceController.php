@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
-use Illuminate\Http\Request;
+use App\Http\Requests\ServiceRequest;
 
 class ServiceController extends Controller
 {
@@ -14,7 +14,7 @@ class ServiceController extends Controller
     public function index()
     {
         $services = Service::all();
-        return view ('admin.services.index', compact('services'));
+        return view('admin.services.index', compact('services'));
     }
 
     /**
@@ -22,23 +22,18 @@ class ServiceController extends Controller
      */
     public function create()
     {
-        //
+        return view('admin.services.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ServiceRequest $request)
     {
-        //
-    }
+        Service::create($request->validated());
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Service $service)
-    {
-        //
+        return redirect()->route('admin.services.index')
+            ->with('success', 'Servizio creato');
     }
 
     /**
@@ -46,15 +41,19 @@ class ServiceController extends Controller
      */
     public function edit(Service $service)
     {
-        //
+        return view('admin.services.edit', compact('service'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Service $service)
+    public function update(ServiceRequest $request, Service $service)
     {
-        //
+
+        $service->update($request->validated());
+
+        return redirect()->route('admin.services.index')
+            ->with('success', 'servizio aggiornato');
     }
 
     /**
