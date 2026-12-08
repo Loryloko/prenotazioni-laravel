@@ -9,6 +9,11 @@
 
         @auth
             <span>Ciao, {{ auth()->user()->name }}</span>
+
+            @if (auth()->user()->role === 'admin')
+                <span class="rounded bg-indigo-100 px-2 text-sm text-indigo-700">Admin</span>
+            @endif
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit">Esci</button>
