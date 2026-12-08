@@ -18,7 +18,9 @@ class ServiceFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->words(2, true),
+            'duration' => fake()->randomElement([15, 30, 45, 60]),
+            'price' => fake()->randomFloat(2, 5, 80),
         ];
     }
 }
