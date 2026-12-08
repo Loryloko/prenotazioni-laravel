@@ -11,7 +11,7 @@
             <span>Ciao, {{ auth()->user()->name }}</span>
 
             @if (auth()->user()->role === 'admin')
-                <span class="rounded bg-indigo-100 px-2 text-sm text-indigo-700">Admin</span>
+                <a href="{{ route('admin.dashboard') }}" class="rounded bg-indigo-100 px-2 text-sm text-indigo-700">Admin</a>
             @endif
 
             <form method="POST" action="{{ route('logout') }}">
