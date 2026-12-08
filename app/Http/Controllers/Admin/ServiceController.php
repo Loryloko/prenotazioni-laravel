@@ -61,6 +61,9 @@ class ServiceController extends Controller
      */
     public function destroy(Service $service)
     {
-        //
+        $service->delete();
+
+        return redirect()->route('admin.services.index')
+            ->with('success', 'Rimozione avvenuta con successo');
     }
 }
