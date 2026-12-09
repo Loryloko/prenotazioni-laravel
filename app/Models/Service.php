@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Service extends Model
 {
-    protected $fillable = ['name', 'duration', 'price'];
-    /** @use HasFactory<\Database\Factories\ServiceFactory> */
     use HasFactory;
+
+    protected $fillable = ['name', 'duration', 'price'];
+
+    public function operators()
+    {
+        return $this->belongsToMany(Operator::class);
+    }
 }
