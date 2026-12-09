@@ -44,7 +44,8 @@ class OperatorController extends Controller
      */
     public function edit(Operator $operator)
     {
-        //
+        $services = Service::all();
+        return view('admin.operators.edit', compact('operator', 'services'));
     }
 
     /**
@@ -52,7 +53,11 @@ class OperatorController extends Controller
      */
     public function update(OperatorRequest $request, Operator $operator)
     {
-        //
+        $operator->update($request->safe()->only(['name', 'active']));
+        $operator->services()->sync($request->input('services', []));
+
+        return redirect()->route('admin.operators.index')
+            ->with('success', 'Operatore aggiornato');
     }
 
     /**
@@ -60,6 +65,9 @@ class OperatorController extends Controller
      */
     public function destroy(Operator $operator)
     {
-        //
+        $operator->delete();
+
+        return redirect()->route('admin.operators.index')
+            ->with('success', 'operatore rimosso con successo');
     }
 }
