@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Operator;
 use App\Models\WorkingHour;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +19,11 @@ class WorkingHourFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'operator_id' => Operator::factory(),
+            'weekday' => 1,
+            'start_time' => '09:00',
+            'end_time' => '13:00',
+
         ];
     }
 }
