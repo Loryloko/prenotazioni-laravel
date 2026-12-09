@@ -19,4 +19,9 @@ class Operator extends Model
     {
         return $this->belongsToMany(Service::class);
     }
+
+    public function workingHours()
+    {
+        return $this->hasMany(WorkingHour::class);
+    }
 }

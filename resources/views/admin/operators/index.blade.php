@@ -25,7 +25,10 @@
                     <td class="p-3">{{ $operator->services->pluck('name')->join(', ') }}</td>
                     <td class="p-3">{{ $operator->active ? 'Attivo' : 'Disattivo' }}</td>
                     <td class="p-3">
-                        <a href="{{ route('admin.operators.edit', $operator) }}" class="text-indigo-600">Modifica</a>
+                        <a href="{{ route('admin.operators.working-hours.index', $operator) }}"
+                            class="text-indigo-600">Orari</a>
+                        <a href="{{ route('admin.operators.edit', $operator) }}"
+                            class="ml-3 text-indigo-600">Modifica</a>
 
                         <form method="POST" action="{{ route('admin.operators.destroy', $operator) }}" class="inline"
                             onsubmit="return confirm('Eliminare questo operatore?')">
