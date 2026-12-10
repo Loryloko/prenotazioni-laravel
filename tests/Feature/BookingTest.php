@@ -42,7 +42,7 @@ test('un ospite viene mandato al login', function () {
 test('un cliente può prenotare uno slot libero', function () {
     $this->actingAs($this->client)
         ->post(route('bookings.store'), bookingData($this, '2026-12-14 10:00'))
-        ->assertRedirect(route('bookings.create'));
+        ->assertRedirect(route('bookings.index'));
 
     $booking = $this->operator->bookings()->first();
 

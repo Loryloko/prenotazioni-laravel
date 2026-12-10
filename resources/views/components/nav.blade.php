@@ -14,6 +14,8 @@
                 <a href="{{ route('admin.dashboard') }}" class="rounded bg-indigo-100 px-2 text-sm text-indigo-700">Admin</a>
             @endif
 
+            <a href="{{route('bookings.index')}}">Le mie prenotazioni</a>
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit">Esci</button>

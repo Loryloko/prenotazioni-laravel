@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use App\Http\Requests\BookingRequest;
 use Illuminate\Support\Facades\DB;
+use App\Models\Booking;
+use Illuminate\Support\Facades\Gate;
 
 class BookingController extends Controller
 {
@@ -59,6 +61,28 @@ class BookingController extends Controller
                 ->withInput();
         }
 
-        return redirect()->route('bookings.create')->with('success', 'Prenotazione confermata');
+        return redirect()->route('bookings.index')->with('success', 'Prenotazione confermata');
+    }
+
+    public function index(Request $request)
+    {
+        $bookings = $request->user()
+            ->bookings()
+            ->with(['service', 'operator'])
+            ->orderBy('starts_at')
+            ->get();
+
+        return view('bookings.index', compact('bookings'));
+    }
+
+    public function cancel(Booking $booking)
+    {
+        Gate::authorize('cancel', $booking);
+
+        abort_unless($booking->canBeCancelled(), 422);
+
+        $booking->update(['status' => 'cancelled']);
+
+        return redirect()->route('bookings.index')->with('success', 'Prenotazione annullata');
     }
 }
