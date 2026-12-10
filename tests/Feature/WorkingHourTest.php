@@ -50,3 +50,41 @@ test('un admin può eliminare un orario', function () {
 
     $this->assertDatabaseMissing('working_hours', ['id' => $hour->id]);
 });
+
+test('non si possono inserire orari sovrapposti nello stesso giorno', function () {
+    $operator = Operator::factory()->create();
+    WorkingHour::factory()->for($operator)->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.operators.working-hours.store', $operator), [
+            'weekday' => 1,
+            'start_time' => '12:00',
+            'end_time' => '15:00',
+        ])
+        ->assertSessionHasErrors('start_time');
+
+    expect($operator->workingHours)->toHaveCount(1);
+});
+
+test('orari adiacenti o in giorni diversi sono consentiti', function () {
+    $operator = Operator::factory()->create();
+    WorkingHour::factory()->for($operator)->create();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.operators.working-hours.store', $operator), [
+            'weekday' => 1,
+            'start_time' => '13:00',
+            'end_time' => '17:00',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.operators.working-hours.store', $operator), [
+            'weekday' => 2,
+            'start_time' => '09:00',
+            'end_time' => '13:00',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($operator->fresh()->workingHours)->toHaveCount(3);
+});
