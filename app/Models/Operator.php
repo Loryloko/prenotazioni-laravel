@@ -24,9 +24,14 @@ class Operator extends Model
     {
         return $this->hasMany(WorkingHour::class);
     }
-    
+
     public function timeOffs()
     {
         return $this->hasMany(TimeOff::class);
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
     }
 }
