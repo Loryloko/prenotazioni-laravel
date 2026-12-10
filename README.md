@@ -1,58 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Prenotazioni
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Gestionale di prenotazioni per attività con appuntamenti (barbiere, studio, palestra). I clienti scelgono servizio, operatore e orario libero; il titolare gestisce servizi, operatori, turni, ferie e agenda.
 
-## About Laravel
+## Funzionalità
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Cliente**
+- Registrazione e accesso
+- Scelta di servizio, operatore e giorno con calcolo degli orari realmente liberi
+- Prenotazione e annullamento, con elenco delle proprie prenotazioni
+- Email di conferma e promemoria il giorno prima
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Amministratore**
+- Gestione di servizi e operatori (con i servizi che ciascuno offre)
+- Orari di lavoro settimanali e periodi di ferie per operatore
+- Agenda giornaliera divisa per operatore, con annullamento
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tecnologie
 
-## Learning Laravel
+Laravel 13 (PHP 8.4), Blade, Tailwind CSS, Laravel Fortify per l'autenticazione, Pest per i test, SQLite (o MySQL).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Scelte tecniche
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Rotte divise per area**: `routes/web.php` per il sito pubblico e `routes/admin.php` per l'area admin, con controller dedicati, per non concentrare tutto in un unico file.
+- **Ruoli** con middleware dedicato e **Policy** per l'annullamento delle prenotazioni (solo il proprietario o un admin).
+- **Calcolo della disponibilità** in una classe a sé (`AvailabilityService`): turni, durata del servizio, ferie, sovrapposizioni e orari passati.
+- **Prenotazione in transazione**: la disponibilità viene ricontrollata sul server con un blocco sull'operatore, per evitare doppie prenotazioni.
+- **Form Request** per la validazione, anche con controlli sul database (orari di lavoro sovrapposti).
+- **Email in coda** e **comando pianificato** per i promemoria, senza ripetere l'invio.
+- **Test automatici** su prenotazioni, annullamenti, disponibilità, agenda, email e comandi.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Installazione
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requisiti: PHP 8.3 o superiore, Composer, Node.js e npm.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-del-repository>
+cd prenotazioni
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+npm install
+composer run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+L'app è raggiungibile su http://127.0.0.1:8000.
 
-## Contributing
+Per usare MySQL al posto di SQLite, imposta nel `.env` `DB_CONNECTION=mysql` e i dati del tuo database, poi lancia `php artisan migrate --seed`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Account demo
 
-## Code of Conduct
+| Ruolo | Email | Password |
+|---|---|---|
+| Amministratore | admin@example.com | password |
+| Cliente | cliente@example.com | password |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Il seeder crea anche tre servizi e due operatori (Marco, lunedì-venerdì; Giulia, martedì-sabato) con i loro orari.
 
-## Security Vulnerabilities
+## Test
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test
+```
 
-## License
+## Email e promemoria
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+In sviluppo le email vengono scritte in `storage/logs/laravel.log` (`MAIL_MAILER=log`). I promemoria sono un comando pianificato ogni giorno alle 18:00; in locale si avvia con:
+
+```bash
+php artisan schedule:work
+```
+
+In produzione basta una riga di cron che lancia `php artisan schedule:run` ogni minuto.
