@@ -29,7 +29,9 @@
                             class="text-indigo-600">Orari</a>
                         <a href="{{ route('admin.operators.edit', $operator) }}"
                             class="ml-3 text-indigo-600">Modifica</a>
-
+                        <a href="{{ route('admin.operators.time-offs.index', $operator) }}"
+                            class="text-indigo-600">Ferie</a>
+                            
                         <form method="POST" action="{{ route('admin.operators.destroy', $operator) }}" class="inline"
                             onsubmit="return confirm('Eliminare questo operatore?')">
                             @csrf
