@@ -11,6 +11,8 @@ use App\Http\Requests\BookingRequest;
 use Illuminate\Support\Facades\DB;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Gate;
+use App\Mail\BookingConfirmed;
+use Illuminate\Support\Facades\Mail;
 
 class BookingController extends Controller
 {
@@ -20,8 +22,11 @@ class BookingController extends Controller
         $service = $services->firstWhere('id', $request->query('service'));
         $operators = $service ? $service->operators()->where('active', true)->get() : collect();
         $operator = $operators->firstWhere('id', $request->query('operator'));
-        $date = CarbonImmutable::parse($request->query('date', now()->toDateString()));
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
 
+        $date = CarbonImmutable::parse($validated['date'] ?? now()->toDateString());
         $slots = $service && $operator
             ? $availability->slotsFor($operator, $service, $date)
             : collect();
@@ -61,6 +66,7 @@ class BookingController extends Controller
                 ->withInput();
         }
 
+        Mail::to($request->user())->queue(new BookingConfirmed($booking));
         return redirect()->route('bookings.index')->with('success', 'Prenotazione confermata');
     }
 

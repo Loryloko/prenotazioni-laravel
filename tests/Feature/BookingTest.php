@@ -4,6 +4,8 @@ use App\Models\Operator;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Mail\BookingConfirmed;
+use Illuminate\Support\Facades\Mail;
 
 uses(RefreshDatabase::class);
 
@@ -23,7 +25,7 @@ beforeEach(function () {
     $this->client = User::factory()->create();
 });
 
-function bookingData($test, string $startsAt): array
+function bookingData(object $test, string $startsAt): array
 {
     return [
         'service_id' => $test->service->id,
@@ -111,4 +113,46 @@ test('non si può prenotare con un operatore disattivato', function () {
         ->assertNotFound();
 
     $this->assertDatabaseCount('bookings', 0);
+});
+
+test('alla prenotazione viene messa in coda la mail di conferma', function () {
+    Mail::fake();
+
+    $this->actingAs($this->client)
+        ->post(route('bookings.store'), bookingData($this, '2026-12-14 10:00'));
+
+    Mail::assertQueued(BookingConfirmed::class, function ($mail) {
+        return $mail->hasTo($this->client->email)
+            && $mail->booking->starts_at->format('H:i') === '10:00';
+    });
+});
+
+test('se lo slot è occupato non parte nessuna mail', function () {
+    Mail::fake();
+
+    $this->operator->bookings()->create([
+        'service_id' => $this->service->id,
+        'user_id' => User::factory()->create()->id,
+        'starts_at' => '2026-12-14 10:00',
+        'ends_at' => '2026-12-14 11:00',
+    ]);
+
+    $this->actingAs($this->client)
+        ->post(route('bookings.store'), bookingData($this, '2026-12-14 10:00'));
+
+    Mail::assertNothingQueued();
+});
+
+test('la mail di conferma mostra i dettagli della prenotazione', function () {
+    $booking = $this->operator->bookings()->create([
+        'service_id' => $this->service->id,
+        'user_id' => $this->client->id,
+        'starts_at' => '2026-12-14 10:00',
+        'ends_at' => '2026-12-14 11:00',
+    ]);
+
+    $mailable = new BookingConfirmed($booking);
+
+    $mailable->assertSeeInHtml($this->service->name);
+    $mailable->assertSeeInHtml('14/12/2026 10:00');
 });
