@@ -53,7 +53,7 @@ class AvailabilityService
                 }
 
                 $overlaps = $bookings->contains(
-                    fn ($booking) => $booking->starts_at->lt($slotEnd) && $booking->ends_at->gt($slot)
+                    fn($booking) => $booking->starts_at->lt($slotEnd) && $booking->ends_at->gt($slot)
                 );
 
                 if (! $overlaps) {
@@ -62,6 +62,9 @@ class AvailabilityService
             }
         }
 
-        return $slots->sortBy(fn ($slot) => $slot->timestamp)->values();
+        return $slots
+            ->unique(fn($slot) => $slot->timestamp)
+            ->sortBy(fn($slot) => $slot->timestamp)
+            ->values();
     }
 }
