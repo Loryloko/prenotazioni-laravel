@@ -10,13 +10,14 @@ class Booking extends Model
     /** @use HasFactory<\Database\Factories\BookingFactory> */
     use HasFactory;
 
-    protected $fillable = ['service_id', 'user_id', 'starts_at', 'ends_at', 'status'];
+    protected $fillable = ['service_id', 'user_id', 'starts_at', 'ends_at', 'status', 'reminder_sent_at'];
 
     protected function casts(): array
     {
         return [
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
         ];
     }
 
