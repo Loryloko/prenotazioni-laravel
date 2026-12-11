@@ -44,7 +44,7 @@ Laravel 13 (PHP 8.4), Blade, Tailwind CSS, Laravel Fortify per l'autenticazione,
 Requisiti: PHP 8.3 o superiore, Composer, Node.js e npm.
 
 ```bash
-git clone <url-del-repository>
+git clone https://github.com/Loryloko/prenotazioni-laravel
 cd prenotazioni
 composer install
 cp .env.example .env
