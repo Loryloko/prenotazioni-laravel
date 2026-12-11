@@ -2,6 +2,16 @@
 
 Gestionale di prenotazioni per attività con appuntamenti (barbiere, studio, palestra). I clienti scelgono servizio, operatore e orario libero; il titolare gestisce servizi, operatori, turni, ferie e agenda.
 
+## Anteprima
+
+![Home](docs/screenshots/home.png)
+
+![Scelta dell'orario](docs/screenshots/prenotazione.png)
+
+![Agenda admin](docs/screenshots/agenda-admin.png)
+
+<img src="docs/screenshots/mobile.png" alt="Versione mobile" width="300">
+
 ## Funzionalità
 
 **Cliente**
