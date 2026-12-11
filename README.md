@@ -45,7 +45,7 @@ Requisiti: PHP 8.3 o superiore, Composer, Node.js e npm.
 
 ```bash
 git clone https://github.com/Loryloko/prenotazioni-laravel
-cd prenotazioni
+cd prenotazioni-laravel
 composer install
 cp .env.example .env
 php artisan key:generate
